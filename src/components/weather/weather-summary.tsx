@@ -14,26 +14,44 @@ interface WeatherSummaryProps {
 const WeatherSummary: React.FC<WeatherSummaryProps> = ({ weatherData }) => {
   const [summary, setSummary] = useState<string>('');
   const [isPending, startTransition] = useTransition();
+  const [error, setError] = useState<string>('');
 
   const handleGenerateSummary = () => {
+    setError(''); // Clear previous errors
     startTransition(async () => {
-      const result = await getSummary({
-        temperature: weatherData.current.temperature,
-        humidity: weatherData.current.humidity,
-        windSpeed: weatherData.current.windSpeed,
-        weatherConditions: weatherData.current.weatherConditions,
-        hourlyForecast: weatherData.hourlyForecast,
-        dailyForecast: weatherData.dailyForecast,
-        weatherAlerts: weatherData.weatherAlerts,
-      });
-      // Simple markdown to HTML conversion
-      const formattedResult = result
-        .replace(/### (.*)/g, '<h3 class="font-semibold text-base mt-3 mb-1">$1</h3>')
-        .replace(/\* \*(.*)\* \*/g, '<strong>$1</strong>')
-        .replace(/^- (.*)/gm, '<li class="ml-4">$1</li>')
-        .replace(/(\r\n|\n|\r)/gm, '<br>')
-        .replace(/<br><li/g, '<li'); // Fix extra breaks before list items
-      setSummary(formattedResult);
+      try {
+        const result = await getSummary({
+          temperature: weatherData.current.temperature,
+          humidity: weatherData.current.humidity,
+          windSpeed: weatherData.current.windSpeed,
+          weatherConditions: weatherData.current.weatherConditions,
+          hourlyForecast: weatherData.hourlyForecast,
+          dailyForecast: weatherData.dailyForecast,
+          weatherAlerts: weatherData.weatherAlerts,
+        });
+        
+        // Check if result is an error message
+        if (result.includes("I'm sorry") || result.includes("unable to generate") || result.includes("not configured")) {
+          setError(result);
+          setSummary('');
+          return;
+        }
+        
+        // Simple markdown to HTML conversion
+        const formattedResult = result
+          .replace(/## (.*)/g, '<h3 class="font-semibold text-base mt-3 mb-1">$1</h3>')
+          .replace(/### (.*)/g, '<h4 class="font-semibold text-sm mt-2 mb-1">$1</h4>')
+          .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\* (.*)/gm, '<li class="ml-4 list-disc">$1</li>')
+          .replace(/^- (.*)/gm, '<li class="ml-4 list-disc">$1</li>')
+          .replace(/(\r\n|\n|\r)/gm, '<br>')
+          .replace(/<br><li/g, '<li'); // Fix extra breaks before list items
+        setSummary(formattedResult);
+      } catch (err) {
+        const errorMessage = err instanceof Error ? err.message : 'An unexpected error occurred';
+        setError(`Error: ${errorMessage}`);
+        setSummary('');
+      }
     });
   };
 
@@ -46,9 +64,13 @@ const WeatherSummary: React.FC<WeatherSummaryProps> = ({ weatherData }) => {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {summary ? (
+        {error ? (
+          <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-md">
+            <p className="text-sm text-destructive">{error}</p>
+          </div>
+        ) : summary ? (
           <div 
-            className="prose prose-sm text-muted-foreground"
+            className="prose prose-sm text-muted-foreground max-w-none"
             dangerouslySetInnerHTML={{ __html: summary }}
           />
         ) : (

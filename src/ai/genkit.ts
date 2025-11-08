@@ -1,10 +1,11 @@
 import {genkit} from 'genkit';
-import { googleAI } from '@genkit-ai/googleai';
+import { googleAI } from '@genkit-ai/google-genai';
+import { GOOGLE_AI_API_KEY } from '@/lib/config';
 
 export const ai = genkit({
   plugins: [
     googleAI({
-      apiKey: process.env.GOOGLE_AI_API_KEY,
+      apiKey: GOOGLE_AI_API_KEY,
       }),
   ],
 });
