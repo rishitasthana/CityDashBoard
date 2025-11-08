@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CityDashboard
 
 CityDashboard is a modern, responsive weather dashboard that provides real-time weather information, AI-powered summaries, and a unique city comparison tool to help you plan your travels.
@@ -63,3 +64,6 @@ Follow these instructions to set up and run the project on your local machine.
     ```
 
 The application will be available at `http://localhost:9002`.
+=======
+# CityDashBoard
+>>>>>>> 6123e4bc7b673d8a230f6694c0b757746c6cef68
